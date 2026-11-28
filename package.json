@@ -4,7 +4,8 @@
   "description": "Human-centred, rule-based Municipal Decision Support System for Indian Cities (Node.js + Express 4 + Vanilla JS + Chart.js)",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "train": "python ml_model/train_sklearn.py"
   },
   "dependencies": {
     "dotenv": "^18.0.10",

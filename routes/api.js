@@ -19,10 +19,11 @@ router.get('/health', (_req, res) => {
   res.json({
     status: 'ONLINE',
     service: 'Smart Urban Planning DSS',
+    engine: 'scikit-learn ML',
     nodes: {
       data: 'data/indian_cities_presets.json (146 cities)',
-      engine: 'engine/ruleEngine.js (rule-based)',
-      ml_model: 'ml_model/mlPredictor.js (Multivariate Ridge Regression + Forecast + KNN)',
+      engine: 'engine/ruleEngine.js (parameter validation & statutory benchmarks)',
+      ml_model: 'ml_model/predict_sklearn.py (scikit-learn Ridge + RandomForestClassifier + NearestNeighbors)',
       ai_model: process.env.GEMINI_API_KEY ? 'ai_model/aiAdvisor.js (Gemini 2.5 Flash Live)' : 'ai_model/aiAdvisor.js (ML-Sensitivity / Gemini-ready)'
     },
     timestamp: new Date().toISOString()
@@ -44,16 +45,29 @@ router.post('/predict', async (req, res) => {
 
   let mlResult = null;
   try {
-    const cities = loadCitiesData();
-    mlResult = predictWithML(ruleResult.params, cities);
+    mlResult = await predictWithML(ruleResult.params);
   } catch (err) {
     mlResult = { error: err.message, nearestCities: [] };
   }
 
-  const aiAdvisory = await generateAIAdvisory(ruleResult, mlResult, customApiKey);
+  // Replace rule-based urgency with real scikit-learn ML predictions when available
+  const urgency = (mlResult && !mlResult.error && mlResult.predictedPriorityScore != null)
+    ? {
+        riskLevel: mlResult.predictedRiskLevel || ruleResult.urgency.riskLevel,
+        stressIndex: Math.round(mlResult.predictedPriorityScore),
+        explanation: `scikit-learn (${mlResult.modelShort}) predicts ${mlResult.predictedTier} (${mlResult.tierConfidencePct}% confidence), driven by ${(mlResult.topDrivers || []).slice(0, 3).map(d => d.label).join(', ')}.`
+      }
+    : ruleResult.urgency;
+
+  const combinedResult = {
+    ...ruleResult,
+    urgency
+  };
+
+  const aiAdvisory = await generateAIAdvisory(combinedResult, mlResult, customApiKey);
 
   res.json({
-    ...ruleResult,
+    ...combinedResult,
     mlModel: mlResult,
     aiAdvisory
   });

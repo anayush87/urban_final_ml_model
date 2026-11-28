@@ -201,7 +201,7 @@ function renderDashboard(data, cmpData, cmpName) {
 
   // ML Model Node
   if (data.mlModel) {
-    document.getElementById('ml-score-pill').textContent = `Ridge Score: ${data.mlModel.predictedPriorityScore ?? '--'}/100 (R²=${data.mlModel.r2 ?? '--'})`;
+    document.getElementById('ml-score-pill').textContent = `sklearn ML: ${data.mlModel.predictedPriorityScore ?? '--'}/100 (CV R²=${data.mlModel.cvR2 ?? data.mlModel.r2 ?? '--'})`;
     const fc = data.mlModel.forecast;
     document.getElementById('ml-forecast-box').innerHTML = fc ? `
       <div class="list-item">
