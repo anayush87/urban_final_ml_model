@@ -1,0 +1,437 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <meta name="description"
+    content="Smart Urban Planning Decision Support System for Indian cities using municipal assessment, machine learning and AI-powered recommendations." />
+
+  <title>Smart Urban Planning DSS | Indian Cities</title>
+
+  <link rel="stylesheet" href="style.css" />
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"
+    defer>
+  </script>
+
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header class="topbar">
+
+    <div class="brand">
+      <div class="brand-badge">IN</div>
+
+      <div>
+        <h1>Smart Urban Planning Decision Support System</h1>
+
+        <p class="subtitle">
+          Intelligent Municipal Assessment · 146 Indian Cities ·
+          20 Planning Parameters · 8 Domains · ML Forecasting · AI Advisory
+        </p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+
+      <span id="engine-status" class="status-pill">
+        Checking API...
+      </span>
+
+      <button
+        id="btn-reset"
+        class="btn btn-secondary"
+        type="button">
+        Reset Defaults
+      </button>
+
+      <button
+        id="btn-evaluate"
+        class="btn btn-primary"
+        type="button">
+        Run Assessment
+      </button>
+
+    </div>
+  </header>
+
+
+  <!-- ================= CITY PRESETS ================= -->
+  <section class="preset-bar">
+
+    <div class="preset-group">
+
+      <label for="city-select">
+        Load Indian City Preset:
+      </label>
+
+      <select id="city-select">
+        <option value="">
+          Custom / Default Baseline (20 Params)
+        </option>
+      </select>
+
+    </div>
+
+    <div class="preset-group">
+
+      <label for="compare-select">
+        What-If Compare Against:
+      </label>
+
+      <select id="compare-select">
+        <option value="">
+          None (Single City View)
+        </option>
+      </select>
+
+    </div>
+
+  </section>
+
+
+  <!-- ================= WARNING ================= -->
+  <div
+    id="warning-banner"
+    class="warning-banner hidden"
+    role="alert"
+    aria-live="polite">
+  </div>
+
+
+  <!-- ================= MAIN DASHBOARD ================= -->
+  <main class="layout-grid">
+
+    <!-- LEFT: INPUT PARAMETERS -->
+    <aside class="panel form-panel">
+
+      <div class="panel-header">
+
+        <h2>20 Planning Parameters (8 Domains)</h2>
+
+        <span class="hint">
+          Inline Range Validation Active
+        </span>
+
+      </div>
+
+      <div
+        id="param-form-container"
+        class="domain-list">
+      </div>
+
+    </aside>
+
+
+    <!-- RIGHT: RESULTS -->
+    <section class="results-column">
+
+      <!-- ================= KPI CARDS ================= -->
+      <section class="kpi-grid" aria-label="Assessment KPIs">
+
+        <div class="kpi-card">
+
+          <div class="kpi-label">
+            Urban Stress Index
+          </div>
+
+          <div class="kpi-value">
+            <span id="kpi-stress">--</span>
+            <small>/100</small>
+          </div>
+
+          <span id="kpi-risk-badge" class="badge">
+            --
+          </span>
+
+        </div>
+
+
+        <div class="kpi-card">
+
+          <div class="kpi-label">
+            Composite Infrastructure Score
+          </div>
+
+          <div class="kpi-value">
+            <span id="kpi-composite">--</span>
+            <small>/100</small>
+          </div>
+
+          <div class="kpi-sub">
+            8-Domain Equilibrium Mean
+          </div>
+
+        </div>
+
+
+        <div class="kpi-card">
+
+          <div class="kpi-label">
+            Benchmarks Passing
+          </div>
+
+          <div class="kpi-value" id="kpi-benchmarks">
+            --/6
+          </div>
+
+          <div class="kpi-sub">
+            MoHUA · CPCB · URDPFI · NDMA
+          </div>
+
+        </div>
+
+
+        <div class="kpi-card">
+
+          <div class="kpi-label">
+            Urgent Capital Projects
+          </div>
+
+          <div class="kpi-value" id="kpi-critical-projects">
+            --
+          </div>
+
+          <div class="kpi-sub" id="kpi-whatif-delta">
+            Single City Mode
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- ================= INSIGHTS ================= -->
+      <section class="panel">
+
+        <div class="panel-header">
+          <h2>Plain-English Assessment &amp; Key Insights</h2>
+        </div>
+
+        <p
+          id="urgency-explanation"
+          class="explanation-text">
+        </p>
+
+        <ul
+          id="insights-list"
+          class="insights-list">
+        </ul>
+
+      </section>
+
+
+      <!-- ================= CHARTS ================= -->
+      <section class="two-col">
+
+        <!-- RADAR CHART -->
+        <div class="panel">
+
+          <div class="panel-header">
+
+            <h2>8-Domain Equilibrium Radar</h2>
+
+
+          </div>
+
+          <div class="chart-wrap">
+
+            <canvas
+              id="radar-chart"
+              role="img"
+              aria-label="Radar chart showing eight urban planning domain scores">
+            </canvas>
+
+          </div>
+
+          <p
+            id="radar-narrative"
+            class="narrative-text">
+          </p>
+
+        </div>
+
+
+        <!-- ZONING CANVAS -->
+        <div class="panel">
+
+          <div class="panel-header">
+
+            <h2>Spatial Zoning Sketch</h2>
+
+
+          </div>
+
+          <canvas
+            id="zoning-canvas"
+            width="460"
+            height="230"
+            class="zoning-canvas"
+            role="img"
+            aria-label="Schematic urban land-use zoning illustration">
+          </canvas>
+
+          <p class="disclaimer">
+            Schematic illustration from land-use percentage inputs.
+            Not a statutory GIS survey.
+          </p>
+
+        </div>
+
+      </section>
+
+
+      <!-- ================= BENCHMARKS & PROJECTS ================= -->
+      <section class="two-col">
+
+        <!-- BENCHMARKS -->
+        <div class="panel">
+
+          <div class="panel-header">
+
+            <h2>Planning Benchmark Checks</h2>
+
+            <span class="hint">
+              Reference Guidelines
+            </span>
+
+          </div>
+
+          <div
+            id="benchmarks-list"
+            class="stack-list">
+          </div>
+
+          <p class="disclaimer">
+            Reference checks based on MoHUA, URDPFI 2014,
+            CPCB, WHO and NDMA guidelines.
+            Not a formal statutory compliance determination.
+          </p>
+
+        </div>
+
+
+        <!-- CAPITAL PROJECTS -->
+        <div class="panel">
+
+          <div class="panel-header">
+
+            <h2>Actionable Capital Projects</h2>
+
+            <span class="hint">
+              Rule-Prioritised
+            </span>
+
+          </div>
+
+          <div
+            id="projects-list"
+            class="stack-list">
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- ================= ML FORECAST & AI ADVISOR ================= -->
+      <section class="two-col">
+
+        <!-- MACHINE LEARNING -->
+        <div class="panel">
+
+          <div class="panel-header">
+
+            <h2>ML Ridge Regression &amp; 10-Year Forecast</h2>
+
+            <span
+              class="hint"
+              id="ml-score-pill">
+              ml_model/mlPredictor.js
+            </span>
+
+          </div>
+
+          <div
+            id="ml-forecast-box"
+            class="stack-list"
+            style="margin-bottom: 10px;">
+          </div>
+
+          <div
+            id="ml-nearest-list"
+            class="stack-list">
+          </div>
+
+        </div>
+
+
+        <!-- AI ADVISOR -->
+        <div class="panel">
+
+          <div class="panel-header">
+
+            <h2>AI-Powered Future Project Predictor</h2>
+
+            <span
+              class="hint"
+              id="ai-mode-pill">
+              Gemini LLM + ML Fallback
+            </span>
+
+          </div>
+
+          <div
+            class="preset-group"
+            style="margin-bottom: 10px;">
+
+            <span
+              id="ai-connection-status"
+              class="status-pill"
+              aria-live="polite">
+              Server AI Configuration
+            </span>
+
+            <span class="hint">
+              Gemini API · Backend Configuration
+            </span>
+
+          </div>
+
+          <p
+            id="ai-summary"
+            class="explanation-text">
+          </p>
+
+          <p
+            id="ai-action"
+            class="narrative-text"
+            style="margin-bottom: 8px;">
+          </p>
+
+          <div
+            id="ai-phased-list"
+            class="stack-list">
+          </div>
+
+          <p
+            id="ai-tradeoff"
+            class="disclaimer">
+          </p>
+
+        </div>
+
+      </section>
+
+    </section>
+
+  </main>
+
+</body>
+</html>

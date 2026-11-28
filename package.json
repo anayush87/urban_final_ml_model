@@ -1,0 +1,16 @@
+{
+  "name": "smart-urban-planning-dss",
+  "version": "1.0.0",
+  "description": "Human-centred, rule-based Municipal Decision Support System for Indian Cities (Node.js + Express 4 + Vanilla JS + Chart.js)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
